@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>HT/FLASH — Web Serial firmware utility</title>
+<meta name="description" content="A local, browser-native firmware flasher for Quansheng UV-K5 series handheld radios.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%230b0c0d'/%3E%3Cpath d='M3 12h4l2-6 4 12 2.5-8 1.5 2h4' fill='none' stroke='%23ff7a1a' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#firmware-panel">Skip to flasher</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="HT/FLASH home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M2 12h4l2.2-6 3.6 12 2.6-8 1.6 2h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">HT<span>/</span>FLASH</span>
+      <span class="brand-sub">firmware utility</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#guide">Guide</a>
+      <a href="#compat">Compatibility</a>
+      <a href="download-all.html">Download all</a>
+      <a href="https://github.com/sq5bpf/k5prog" target="_blank" rel="noreferrer">Protocol</a>
+    </nav>
+    <div class="topbar-status">
+      <span class="browser-chip" id="browser-chip"><i></i><span>made by pog8</span></span>
+      <span class="build">v1.0.0</span>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="intro">
+    <div class="intro-main">
+      <p class="eyebrow"><span class="eyebrow-mark"></span>Web Serial / Quansheng UV-K5</p>
+      <h1>Firmware,<br><span>straight to the radio.</span></h1>
+    </div>
+    <div class="intro-side">
+      <p class="lede">A small, local-first flasher for Quansheng handhelds. Pick a raw <code>.bin</code>, put the radio in flash mode, and write over USB. No installs. No uploads. Nothing leaves this tab.</p>
+      <ul class="spec-row">
+        <li><span>Transport</span><b>Web Serial</b></li>
+        <li><span>Link</span><b>38,400 8N1</b></li>
+        <li><span>Write</span><b>256 B blocks</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <div class="main-col">
+
+      <section class="panel" id="firmware-panel" aria-labelledby="firmware-heading">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="idx">01</span>
+            <h2 id="firmware-heading">Firmware image</h2>
+          </div>
+          <div class="panel-tools">
+            <span class="micro" id="file-state">No image</span>
+            <button class="text-btn" id="replace-file-btn" hidden>Replace</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Select a .bin firmware file" aria-describedby="drop-hint">
+            <div class="dz-file" aria-hidden="true">.BIN</div>
+            <div class="dz-copy">
+              <p class="dz-title">Drop firmware here</p>
+              <p class="dz-hint" id="drop-hint">Raw .bin / .raw · 50–60 KB · <span class="nowrap">bootloader 2.x–4.x</span></p>
+            </div>
+            <span class="btn btn-outline dz-btn">Browse files</span>
+            <span class="dz-corners" aria-hidden="true"></span>
+          </div>
+
+          <details class="firmware-sources" id="firmware-sources">
+            <summary><span class="micro">Available firmware</span><span class="micro muted">raw K5 2.x–4.x only</span></summary>
+            <div class="preset-list">
+              <a class="preset" href="https://github.com/armel/uv-k5-firmware-custom/releases" target="_blank" rel="noreferrer">
+                <b>f4hwn</b><span>F4HWN UV-K5 V1 · check hardware · Apache-2.0</span><em>source</em>
+              </a>
+              <a class="preset" href="https://github.com/superogira" target="_blank" rel="noreferrer">
+                <b>E25WOP</b><span>superogira · E25WOP source · verify raw K5 build</span><em>source</em>
+              </a>
+              <span class="preset is-unverified">
+                <b>Colypse</b><span>Custom firmware name · binary source not verified</span><em>not bundled</em>
+              </span>
+              <span class="preset is-unverified">
+                <b>delta</b><span>Custom firmware name · binary source not verified</span><em>not bundled</em>
+              </span>
+              <a class="preset" href="https://github.com/spm81/MCFW_UV-K5_Open_Source_Firmware" target="_blank" rel="noreferrer">
+                <b>matoz</b><span>MCFW by Matoz · Apache-2.0 · raw K5 V1</span><em>source</em>
+              </a>
+            </div>
+            <p class="fine">Names are shown for convenience; <code>.bin</code> images are not bundled. Download a verified raw build, check license, vector table, size, and hardware revision before flashing.</p>
+          </details>
+
+          <div class="file-card" id="file-card" hidden>
+            <div class="file-top">
+              <div class="file-ext" id="file-ext" aria-hidden="true">BIN</div>
+              <div class="file-id">
+                <p class="file-name" id="file-name">—</p>
+                <p class="file-sub">
+                  <span id="file-size">—</span><span class="dot">·</span>
+                  <span id="file-hex">—</span><span class="dot">·</span>
+                  <span id="file-blocks">—</span>
+                </p>
+              </div>
+              <div class="file-actions">
+                <span class="file-flag" id="file-flag">Raw</span>
+                <button class="icon-btn" id="remove-file-btn" aria-label="Remove firmware image">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <dl class="file-meta">
+              <div class="meta-wide">
+                <dt>SHA-256</dt>
+                <dd><code id="file-sha">—</code><button class="copy-btn" id="copy-sha" aria-label="Copy SHA-256"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="7" height="7" rx="1" stroke="currentColor"/><path d="M10.5 5.5V3.8c0-.7-.6-1.3-1.3-1.3H3.8c-.7 0-1.3.6-1.3 1.3v5.4c0 .7.6 1.3 1.3 1.3h1.7" stroke="currentColor"/></svg></button></dd>
+              </div>
+              <div>
+                <dt>Vector table</dt>
+                <dd id="file-vector">—</dd>
+              </div>
+              <div>
+                <dt>Embedded tag</dt>
+                <dd id="file-tag">—</dd>
+              </div>
+            </dl>
+            <p class="file-warning" id="file-warning" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="device-panel" aria-labelledby="device-heading">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="idx">02</span>
+            <h2 id="device-heading">Radio</h2>
+          </div>
+          <span class="status-pill" id="device-status"><i></i><span>Offline</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="device-row" id="device-row">
+            <div class="device-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 21V5m0 0l-3 3m3-3l3 3M5 9v3a3 3 0 003 3h1M19 9v3a3 3 0 01-3 3h-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><rect x="10.5" y="2" width="3" height="3" rx=".6" stroke="currentColor"/><circle cx="5" cy="15" r="1.4" stroke="currentColor"/><circle cx="19" cy="15" r="1.4" stroke="currentColor"/></svg>
+            </div>
+            <div class="device-copy">
+              <p class="device-title" id="device-title">No radio connected</p>
+              <p class="device-sub" id="device-sub">Plug in the programming cable and select its serial port.</p>
+            </div>
+            <div class="device-actions">
+              <button class="btn btn-outline" id="connect-btn">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 14V3m0 0L5 6m3-3l3 3M3 8v2a2 2 0 002 2h1M13 8v2a2 2 0 01-2 2h-1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                <span>Connect USB</span>
+              </button>
+              <button class="text-btn" id="demo-btn">Run virtual demo</button>
+            </div>
+          </div>
+          <dl class="device-facts" id="device-facts" hidden>
+            <div><dt>Port</dt><dd id="fact-port">—</dd></div>
+            <div><dt>Bootloader</dt><dd id="fact-boot">—</dd></div>
+            <div><dt>Mode</dt><dd id="fact-mode">—</dd></div>
+            <div><dt>Link</dt><dd>38400 8N1</dd></div>
+          </dl>
+          <p class="device-hint" id="device-hint">
+            <span class="kbd">PTT</span><span class="plus">+</span><span class="kbd">POWER</span>
+            <span>to enter flash mode. The screen stays blank.</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="panel panel-write" id="write-panel" aria-labelledby="write-heading">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="idx">03</span>
+            <h2 id="write-heading">Write</h2>
+          </div>
+          <span class="micro">K5 UART · CRC16 · 256 B</span>
+        </div>
+        <div class="panel-body">
+          <div class="write-summary">
+            <div class="summary-cell">
+              <span>Image</span>
+              <b id="sum-image">None selected</b>
+            </div>
+            <div class="summary-arrow" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M3 10h13m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="summary-cell">
+              <span>Target</span>
+              <b id="sum-target">No device</b>
+            </div>
+            <div class="summary-cell summary-ready" id="sum-ready-cell">
+              <span>Preflight</span>
+              <b id="sum-ready">0 / 3</b>
+            </div>
+          </div>
+
+          <div class="progress" id="progress" hidden>
+            <div class="progress-head">
+              <span class="micro" id="progress-phase">Writing</span>
+              <span class="progress-pct" id="progress-pct">0<span>%</span></span>
+            </div>
+            <div class="progress-track" id="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="progress-fill"></div>
+              <div class="progress-ticks"></div>
+            </div>
+            <div class="progress-stats">
+              <span id="progress-block">Block — / —</span>
+              <span id="progress-rate">— B/s</span>
+              <span id="progress-eta">ETA —</span>
+            </div>
+          </div>
+
+          <div class="flash-result" id="flash-result" hidden>
+            <div class="result-icon" id="result-icon" aria-hidden="true"></div>
+            <div>
+              <b id="result-title">Write complete</b>
+              <p id="result-text"></p>
+            </div>
+          </div>
+
+          <p class="risk-warning" role="alert">
+            <b>RISK WARNING</b>
+            All risk is yours. If the radio is bricked, this tool cannot revert it; another web flasher may restore it. Remember: you are responsible.
+          </p>
+
+          <div class="write-action">
+            <button class="btn btn-flash" id="flash-btn" disabled>
+              <span id="flash-label">Flash firmware</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10h13m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="flash-loader" id="flash-loader" aria-hidden="true"><span id="flash-loader-fill"></span></div>
+            <p class="write-note" id="write-note">Select an image and connect a radio to continue.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="console-panel" aria-label="Session log">
+        <div class="console-head">
+          <div class="console-title">
+            <span class="micro">Session log</span>
+            <span class="log-count" id="log-count">0 lines</span>
+          </div>
+          <div class="console-tools">
+            <button class="text-btn" id="copy-log-btn">Copy</button>
+            <button class="text-btn" id="clear-log-btn">Clear</button>
+          </div>
+        </div>
+        <div class="console" id="console" role="log" aria-live="polite" aria-relevant="additions"></div>
+      </section>
+
+    </div>
+
+    <aside class="sidebar" id="guide" aria-label="Setup guide">
+      <section class="side-card target-card">
+        <div class="side-head"><span class="micro">Target</span><span class="micro muted">UV-K5 / K6</span></div>
+        <div class="radio-art" aria-hidden="true">
+          <svg viewBox="0 0 280 260" fill="none">
+            <g stroke="var(--art-line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M101 62V29c0-9 3-14 10-14h3c7 0 10 5 10 14v33"/>
+              <path d="M105 62V31c0-6 2-9 6-9h3c4 0 6 3 6 9v31" opacity=".4"/>
+              <circle cx="181" cy="46" r="14"/>
+              <path d="M181 32v9" opacity=".55"/>
+              <rect x="82" y="58" width="116" height="176" rx="16"/>
+              <rect x="90" y="66" width="100" height="160" rx="10" opacity=".3"/>
+              <rect x="99" y="88" width="82" height="38" rx="2" fill="var(--art-screen)"/>
+              <path d="M99 106h82" opacity=".25"/>
+              <g opacity=".4">
+                <path d="M106 78h11M123 78h11M140 78h11M157 78h11"/>
+              </g>
+              <g opacity=".5">
+                <rect x="103" y="142" width="22" height="11" rx="1.5"/>
+                <rect x="132" y="142" width="22" height="11" rx="1.5"/>
+                <rect x="161" y="142" width="16" height="11" rx="1.5"/>
+                <rect x="103" y="160" width="22" height="11" rx="1.5"/>
+                <rect x="132" y="160" width="22" height="11" rx="1.5"/>
+                <rect x="161" y="160" width="16" height="11" rx="1.5"/>
+                <rect x="103" y="178" width="22" height="11" rx="1.5"/>
+                <rect x="132" y="178" width="22" height="11" rx="1.5"/>
+                <rect x="161" y="178" width="16" height="11" rx="1.5"/>
+                <rect x="103" y="196" width="22" height="11" rx="1.5"/>
+                <rect x="132" y="196" width="22" height="11" rx="1.5"/>
+                <rect x="161" y="196" width="16" height="11" rx="1.5"/>
+              </g>
+              <path d="M82 112H70c-4 0-6 2-6 6v14c0 4 2 6 6 6h12" fill="var(--art-fill)"/>
+              <path d="M82 150h-8c-3 0-5 2-5 5v8c0 3 2 5 5 5h8" opacity=".65"/>
+              <rect x="194" y="148" width="4" height="12" rx="1" fill="var(--art-fill)"/>
+              <circle cx="96" cy="76" r="2" fill="var(--accent)" stroke="none"/>
+            </g>
+            <g fill="var(--art-label)" font-family="'IBM Plex Mono', monospace" font-size="8" letter-spacing="1.2">
+              <text x="14" y="122">PTT</text>
+              <text x="210" y="42">POWER</text>
+              <text x="210" y="157">2-PIN</text>
+              <text x="112" y="250">UV-K5</text>
+            </g>
+            <g stroke="var(--art-line)" opacity=".45">
+              <path d="M42 118h28"/>
+              <path d="M210 46h-16"/>
+              <path d="M210 154h-12"/>
+            </g>
+          </svg>
+        </div>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div><b>Power the radio off</b><p>Unplug the cable and switch it off completely.</p></div></li>
+          <li><span class="step-num">2</span><div><b>Hold PTT, then power on</b><p>The screen stays dark. That is bootloader mode.</p></div></li>
+          <li><span class="step-num">3</span><div><b>Connect the cable</b><p>Select the USB serial port above. The beacon appears.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="side-card">
+        <div class="side-head"><span class="micro">Preflight</span><span class="micro muted">Read before writing</span></div>
+        <ul class="checklist">
+          <li><label class="check"><input type="checkbox"><span class="box" aria-hidden="true"></span><span>EEPROM and calibration backed up</span></label></li>
+          <li><label class="check"><input type="checkbox"><span class="box" aria-hidden="true"></span><span>Battery above 50%, cable seated</span></label></li>
+          <li><label class="check"><input type="checkbox"><span class="box" aria-hidden="true"></span><span>Image matches UV-K5 / K6</span></label></li>
+        </ul>
+        <p class="fine">A failed write can leave the radio unusable. This tool has no undo and no recovery mode.</p>
+      </section>
+
+      <section class="side-card" id="compat">
+        <div class="side-head"><span class="micro">Compatibility</span><span class="micro muted">Bootloader</span></div>
+        <table class="compat">
+          <tbody>
+            <tr><td>UV-K5 / K5(8) / K6</td><td class="yes">2.x – 4.x</td></tr>
+            <tr><td>UV-K5 V2 / K6 V2</td><td class="no">Not supported</td></tr>
+            <tr><td>UV-K5 V3 / UV-K1</td><td class="no">Not supported</td></tr>
+            <tr><td>UV-5R Plus</td><td class="no">5.x locked</td></tr>
+          </tbody>
+        </table>
+        <a class="side-link" href="https://armel.github.io/uvstudio/" target="_blank" rel="noreferrer">Using a V3? Open UV Studio <span>↗</span></a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">HT<span>/</span>FLASH</div>
+      <p class="footer-copy">Local-only firmware utility. No analytics, no uploads, no account.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/sq5bpf/k5prog" target="_blank" rel="noreferrer">Protocol source (k5prog)</a>
+      <a href="download-all.html">Download all files</a>
+      <a href="https://armel.github.io/uvstudio/" target="_blank" rel="noreferrer">UV Studio</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <p class="disclaimer">Not affiliated with Quansheng. Flashing is destructive. Verify the image, keep a backup, and never disconnect during a write.</p>
+  </div>
+</footer>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <div>
+        <span class="micro">Confirm write</span>
+        <h3 id="dialog-title">Write to the radio?</h3>
+      </div>
+      <button class="icon-btn dialog-close" id="dialog-close" aria-label="Close dialog">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="confirm-grid">
+        <div class="confirm-cell"><span>Image</span><b id="confirm-file">—</b></div>
+        <div class="confirm-cell"><span>Target</span><b id="confirm-target">—</b></div>
+        <div class="confirm-cell"><span>Size</span><b id="confirm-size">—</b></div>
+        <div class="confirm-cell"><span>SHA-256</span><b id="confirm-sha">—</b></div>
+      </div>
+      <p class="dialog-warning" id="dialog-warning">The radio will be overwritten block by block. If the cable is unplugged or the battery dies mid-write, the radio may not boot.</p>
+      <label class="dialog-check">
+        <input type="checkbox" id="confirm-check">
+        <span id="confirm-check-label">I have a backup and this image matches my radio.</span>
+      </label>
+      <div class="dialog-actions">
+        <button class="btn btn-outline" id="dialog-cancel">Cancel</button>
+        <button class="btn btn-flash" id="confirm-flash" disabled>Write to radio</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<input type="file" id="file-input" accept=".bin,.raw,application/octet-stream" hidden>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
